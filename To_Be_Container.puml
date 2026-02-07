@@ -1,0 +1,60 @@
+@startuml
+title Smart Home To Be Container Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "A user of the Smart Home system")
+System_Ext(TemperatureSensor, "Temperature Sensor", "Measure temperature and control heating system")
+System_Ext(LightsSensor, "Lights Sensor", "Control lights")
+System_Ext(AutoGateSensor, "Automatic Gate Sensor", "Control Automatic Gate")
+System_Ext(VSSensor, "Camera", "Control Camera")
+
+Container(WebApp, "Web Application", "NodeJs, React", "Handles user interactions")
+
+Container(UserManagementService, "User Management Service", "Go", "Handles user settings")
+SystemDb(UserManagementDb, "User Management Db", "Store user settings")
+
+
+Container_Boundary(SensorsMicroservices, "Sensors Microservices") {
+  Container(TemperatureService, "Temperature Service", "Go", "Handles interactions with temperature sensors")
+  SystemDb(TemperatureDb, "Temperature Db", "Store temperature data")
+  Container(LightsService, "Lights Service", "Go", "Handles interactions with lights sensors")
+  SystemDb(LightsDb, "Lights Db", "Store lights data")
+  Container(AutoGateService, "Automatic Gate Service", "Go", "Handles interactions with automatic gate sensors")
+  SystemDb(AutoGateDb, "Automatic Gate Db", "Store automatic gate data")
+  Container(VSService, "Video Surveillance Service", "Go", "Handles interactions with cameras")
+  SystemDb(VSDb, "Video Surveillance Db", "Store cameras data")
+}
+
+Container(AutomationService, "Automation Service", "Go", "Handles sensors automations")
+
+SystemQueue(MessageBroker, "Message Broker", "Mange automation messages")
+
+Rel(user, WebApp, "Uses the system")
+Rel(WebApp,TemperatureService, "Manage temperature sensor")
+Rel(WebApp,UserManagementService, "Manage user settings")
+Rel(UserManagementService,UserManagementDb, "Manage user settings")
+Rel(WebApp,LightsService, "Manage lights sensor")
+Rel(WebApp,AutoGateService, "Manage automatic gate sensor")
+Rel(WebApp,VSService, "Manage camera")
+Rel(WebApp,AutomationService, "Manage sensors automations")
+Rel(TemperatureService,TemperatureSensor, "Process temperature")
+Rel(LightsService,LightsSensor, "Process lights")
+Rel(AutoGateService,AutoGateSensor, "Process automatic gate")
+Rel(VSService,VSSensor, "Process camera")
+Rel(TemperatureService,TemperatureDb, "Read/Write temperature data")
+Rel(LightsService,LightsDb, "Read/Write lights data")
+Rel(AutoGateService,AutoGateDb, "Read/Write automatic gate data")
+Rel(VSService,VSDb, "Read/Write camera data")
+Rel(TemperatureService,MessageBroker, "Send message about data change")
+Rel(LightsService,MessageBroker, "Send message about data change")
+Rel(AutoGateService,MessageBroker, "Send message about data change")
+Rel(VSService, MessageBroker, "Send message about data change")
+Rel(AutomationService, MessageBroker, "Handle message about data change")
+
+
+
+
+@enduml
