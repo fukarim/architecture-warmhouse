@@ -53,7 +53,12 @@
 
 **Диаграмма компонентов (Components)**
 
-Добавьте диаграмму для каждого из выделенных микросервисов.
+[Temperature Service](./Component_Temperature_Service.puml)
+(для Lights Service, Automatic Gate Service  и Video Surveillance Service она будет точно такой же)
+
+[Automation Service](./Component_Automation_Service.puml)
+
+[User Management Service](./Component_User_Management_Service.puml)
 
 **Диаграмма кода (Code)**
 

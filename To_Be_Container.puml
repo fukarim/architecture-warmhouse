@@ -29,8 +29,9 @@ Container_Boundary(SensorsMicroservices, "Sensors Microservices") {
 }
 
 Container(AutomationService, "Automation Service", "Go", "Handles sensors automations")
+SystemDb(AutomationDb, "Automation Db", "Store automation data")
 
-SystemQueue(MessageBroker, "Message Broker", "Mange automation messages")
+SystemQueue(MessageBroker, "Message Broker", "Manage automation messages")
 
 Rel(user, WebApp, "Uses the system")
 Rel(WebApp,TemperatureService, "Manage temperature sensor")
@@ -53,6 +54,7 @@ Rel(LightsService,MessageBroker, "Send message about data change")
 Rel(AutoGateService,MessageBroker, "Send message about data change")
 Rel(VSService, MessageBroker, "Send message about data change")
 Rel(AutomationService, MessageBroker, "Handle message about data change")
+Rel(AutomationService, AutomationDb, "Read/Write automation data")
 
 
 
