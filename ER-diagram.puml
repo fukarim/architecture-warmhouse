@@ -1,0 +1,99 @@
+@startuml
+title Smart Home ER Diagram
+
+class User {
+  +uuid: id
+  +String login
+  +String password_hash
+  +Data created_at
+  +UserSettings settings
+}
+
+class UserSettings {
+  +String name
+  +String email
+  +Data updated_at
+  +List<AutomationRule> automations
+  +List<Sensor> sensors
+}
+
+class AutomationRule {
+  +uuid: id
+  +User owner
+  +Sensor sensor
+  +Data created_at
+  +Bool is_enabled
+  +String condition
+  +String action;
+}
+
+abstract class Sensor {
+  +uuid: id
+  +String name
+  +String location
+  +Date created_at
+  +List<Telemetry> values
+}
+
+class TemperatureSensor {
+}
+
+class LightsSensor {
+}
+
+class AutoGateSensor {
+}
+
+class VSSensor {
+}
+
+abstract class Telemetry {
+   +uuid: id
+   +Sensor sensor
+   +Date created_at
+}
+
+class TemperatureTelemetry {
+   +Float value
+   +String unit
+}
+
+class LightsTelemetry {
+   +Bool value
+}
+
+class AutoGateTelemetry {
+   +Bool value
+}
+
+class VSTelemetry {
+   +Binary record
+}
+
+class AutomationExecution {
+   +uuid: id
+   +Sensor sensor
+   +AutomationRule rule
+   +Date executed_at
+}
+
+User "1" -- "1" UserSettings : has
+UserSettings "1" -- "0..*" AutomationRule : includes
+UserSettings "1" -- "0..*" Sensor : includes
+AutomationRule "1" -- "1" Sensor : has
+Sensor "1" -- "0..*" Telemetry : has
+AutomationRule "1" -- "0..*" AutomationExecution
+AutomationExecution "1" -- "1" Telemetry
+AutomationExecution "1" -- "1" Sensor
+
+TemperatureSensor --|> Sensor
+LightsSensor --|> Sensor
+AutoGateSensor --|> Sensor
+VSSensor --|> Sensor
+
+TemperatureTelemetry --|> Telemetry
+LightsTelemetry --|> Telemetry
+AutoGateTelemetry --|> Telemetry
+VSTelemetry --|> Telemetry
+
+@enduml

@@ -1,0 +1,340 @@
+openapi: 3.0.3
+info:
+  title: Smart Home API
+  version: 1.0.0
+servers:
+  - url: http://temperature-service:8081
+    description: Temperature Service
+  - url: http://automation-service:8082
+    description: Automation Service
+  - url: http://user-management-service:8083
+    description: User Management Service
+
+tags:
+  - name: TemperatureService
+  - name: AutomationService
+  - name: UserManagementService
+
+paths:
+  /sensors/{sensorId}/latest:
+    get:
+      tags: [TemperatureService]
+      summary: Get latest temperature value
+      operationId: getLatestTemperature
+      parameters:
+        - in: path
+          name: sensorId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Latest temperature value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemperatureReading'
+              examples:
+                ok:
+                  value:
+                    sensorId: "c8d0f726-4f35-4a43-9db8-2f71fc001001"
+                    value: 22.6
+                    unit: "C"
+                    measuredAt: "2026-02-12T10:30:00Z"
+        '404':
+          description: Sensor not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  value:
+                    code: "sensor_not_found"
+                    message: "Temperature sensor not found"
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /sensors/{sensorId}/history:
+    get:
+      tags: [TemperatureService]
+      summary: Get temperature history by period
+      operationId: getTemperatureHistory
+      parameters:
+        - in: path
+          name: sensorId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: from
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: to
+          required: true
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Temperature history values returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemperatureHistoryResponse'
+        '400':
+          description: Invalid query range
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Sensor not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /rules:
+    post:
+      tags: [AutomationService]
+      summary: Create automation rule
+      operationId: createAutomationRule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRuleRequest'
+            examples:
+              createTempRule:
+                value:
+                  ownerUserId: "f5d43f4a-8de8-49a8-966f-7eb9ea6f0001"
+                  sensorId: "g7443d0a-0000-66ap-csdf-7u7pedcf0ps43"
+                  name: "Turn heating on if too cold"
+                  condition: "temperature > 20"
+                  action: "set_heating on"
+      responses:
+        '201':
+          description: Rule created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutomationRule'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /rules/{ruleId}/status:
+    patch:
+      tags: [AutomationService]
+      summary: Enable or disable automation rule
+      operationId: updateAutomationRuleStatus
+      parameters:
+        - in: path
+          name: ruleId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRuleStatusRequest'
+            examples:
+              disableRule:
+                value:
+                  isEnabled: false
+      responses:
+        '200':
+          description: Rule status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AutomationRule'
+        '404':
+          description: Rule not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /users/{userId}/settings:
+    get:
+      tags: [UserManagementService]
+      summary: Get user settings
+      operationId: getUserSettings
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User settings returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSettings'
+              examples:
+                ok:
+                  value:
+                    userId: "f5d43f4a-8de8-49a8-966f-7eb9ea6f0001"
+                    name: "Peter"
+                    email: "mail@email.com"
+                    rules_id: []
+                    sensors_id: []
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  responses:
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            internal:
+              value:
+                code: "internal_error"
+                message: "Unexpected error"
+
+  schemas:
+    TemperatureReading:
+      type: object
+      required: [sensorId, value, unit, measuredAt]
+      properties:
+        sensorId:
+          type: string
+          format: uuid
+        value:
+          type: number
+          format: float
+        unit:
+          type: string
+          example: C
+        measuredAt:
+          type: string
+          format: date-time
+
+    TemperatureHistoryResponse:
+      type: object
+      required: [sensorId, from, to, readings]
+      properties:
+        sensorId:
+          type: string
+          format: uuid
+        from:
+          type: string
+          format: date-time
+        to:
+          type: string
+          format: date-time
+        readings:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemperatureReading'
+
+    CreateRuleRequest:
+      type: object
+      required: [ownerUserId, sensorId, name, condition, action]
+      properties:
+        ownerUserId:
+          type: string
+          format: uuid
+        sensorId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        condition:
+          type: string
+        action:
+          type: string
+
+    UpdateRuleStatusRequest:
+      type: object
+      required: [isEnabled]
+      properties:
+        isEnabled:
+          type: boolean
+
+    AutomationRule:
+      type: object
+      required: [id, ownerUserId, sensorId, name, isEnabled, condition, action, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        ownerUserId:
+          type: string
+          format: uuid
+        sensorId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        isEnabled:
+          type: boolean
+        condition:
+          type: string
+        action:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    UserSettings:
+      type: object
+      required: [userId, name, email, rules_id, sensors_id]
+      properties:
+        userId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        rules_id:
+          type: array
+          items:
+            type: object
+        sensors_id:
+          type: array
+          items:
+            type: object
+
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
