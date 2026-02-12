@@ -1,0 +1,20 @@
+{
+  "name": "temperature-api",
+  "version": "1.0.0",
+  "description": "Temperature API service for Smart Home system",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "temperature",
+    "api",
+    "sensor"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "4.18.2"
+  }
+}
