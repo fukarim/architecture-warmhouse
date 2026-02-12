@@ -62,11 +62,11 @@
 
 **Диаграмма кода (Code)**
 
-[Code_Temperature_Service](./Code_Temperature_Service.puml)
+[Code Temperature Service](./Code_Temperature_Service.puml)
 
 # Задание 3. Разработка ER-диаграммы
 
-Добавьте сюда ER-диаграмму. Она должна отражать ключевые сущности системы, их атрибуты и тип связей между ними.
+[ER diagram](./ER-diagram.puml)
 
 # Задание 4. Создание и документирование API
 
