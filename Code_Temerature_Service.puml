@@ -1,0 +1,77 @@
+@startuml
+title Smart Home Temperature Service Code Diagram
+
+top to bottom direction
+
+!includeurl ./C4_templates/C4_Component.puml
+
+package "API" {
+  class TemperatureController {
+    +getSensor(sensorId: UUID): TemperatureSensorDto
+    +updateSensor(sensorId: UUID, target: decimal): void
+  }
+
+  class TemperatureSensorDto
+}
+
+package "ServiceLayer" {
+  class TemperatureService {
+    +getSensorData(sensorId: UUID): TemperatureReading
+    +updateSensorData(event: SensorTelemetry): void
+  }
+
+  class TemperaturePolicy {
+    +validate(reading: TemperatureReading): bool
+    +detectCritical(reading: TemperatureReading): bool
+  }
+}
+
+package "SensorManager" {
+  interface SensorGateway {
+    +add(): UUID
+    +read(sensorId: UUID): SensorTelemetry
+    +subscribe(): void
+  }
+
+  class TemperatureSensorAdapter
+  TemperatureSensorAdapter ..|> SensorGateway
+}
+
+package "RepositoryLayer" {
+  interface TemperatureRepository {
+    +save(reading: TemperatureReading): void
+    +findLatest(sensorId: UUID): TemperatureReading
+  }
+
+  class PostgresTemperatureRepository
+  PostgresTemperatureRepository ..|> TemperatureRepository
+
+  interface EventPublisher {
+    +publishTemperatureChanged(event: TemperatureChanged): void
+  }
+
+  class KafkaEventPublisher
+  KafkaEventPublisher ..|> EventPublisher
+
+  class TemperatureReading {
+      +sensorId: UUID
+      +value: decimal
+      +unit: string
+      +timestamp: DateTime
+      +status: string
+  }
+
+  class TemperatureChanged
+}
+
+TemperatureController --> TemperatureService
+TemperatureService --> TemperaturePolicy
+TemperatureService --> SensorGateway
+TemperatureService --> TemperatureRepository
+TemperatureService --> EventPublisher
+
+PostgresTemperatureRepository ..> "TemperatureDb" : SQL
+KafkaEventPublisher ..> "MessageBroker" : publish
+TemperatureSensorAdapter ..> "Temperature Sensor" : telemetry
+
+@enduml
