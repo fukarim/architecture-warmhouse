@@ -62,7 +62,7 @@
 
 **Диаграмма кода (Code)**
 
-Добавьте одну диаграмму или несколько.
+[Code_Temperature_Service](./Code_Temperature_Service.puml)
 
 # Задание 3. Разработка ER-диаграммы
 
